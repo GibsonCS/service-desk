@@ -6,33 +6,31 @@ Este documento acompanha a implementação dos requisitos e regras de negócio. 
 
 - [x] Implementado no código analisado.
 - [~] Parcialmente implementado.
-- [ ] Não implementado ou ainda não identificado.
+- [ ] Não implementado.
 
-Os status foram revisados com base no código e nos testes existentes no repositório. A suíte de testes não foi executada nesta revisão.
+## Requisitos Funcionais e Regras de Negócio
+ 
+- [x] **RF01 — Abrir chamado**
+      
+- [x] *RN01.01:* Todo chamado deve possuir título.
+- [x] *RN01.02:* Todo chamado deve possuir descrição.
+- [x] *RN01.03:* O chamado deve estar associado a um setor existente.
+- [x] *RN01.04:* O chamado deve ser criado com status `PENDENTE`.
+- [x] *RN01.05:* A prioridade inicial do chamado deve ser `BAIXA`.
+- [x] *RN01.06:* A data e hora de abertura devem ser definidas pelo sistema.
+- [x] *RN01.07:* O chamado deve possuir um solicitante válido, referenciado por `User.id`.
+***
 
-## Regras de Negócio
+- [x] **RF02 — Identificar chamado**
+- [x] *RN02.01:* Cada chamado deve possuir um identificador único.
+- [x] *RN02.02:* O identificador deve ser gerado pelo sistema, não escolhido pelo cliente.
+- [x] *RN02.03:* O identificador de um chamado não pode ser alterado após sua criação.
 
-Cada requisito funcional aparece uma única vez, com seu status. Logo abaixo estão suas regras de negócio, também com status individual.
-
-### [x] RF01 — Abrir chamado
-- [x] **RN01.01:** Todo chamado deve possuir título.
-- [x] **RN01.02:** Todo chamado deve possuir descrição.
-- [x] **RN01.03:** O chamado deve estar associado a um setor existente.
-- [x] **RN01.04:** O chamado deve ser criado com status `PENDENTE`.
-- [x] **RN01.05:** A prioridade inicial do chamado deve ser `BAIXA`.
-- [x] **RN01.06:** A data e hora de abertura devem ser definidas pelo sistema.
-- [x] **RN01.07:** O chamado deve possuir um solicitante válido, referenciado por `User.id`.
-
-### [x] RF02 — Identificar chamado
-- [x] **RN02.01:** Cada chamado deve possuir um identificador único.
-- [x] **RN02.02:** O identificador deve ser gerado pelo sistema, não escolhido pelo cliente.
-- [x] **RN02.03:** O identificador de um chamado não pode ser alterado após sua criação.
-
-### [~] RF03 — Registrar solicitante
-- [x] **RN03.01:** O solicitante deve corresponder a um User existente.
-- [x] **RN03.02:** O vínculo deve ser persistido por meio de `User.id`.
-- [ ] **RN03.03:** Quando a abertura ocorrer em contexto autenticado, o solicitante deverá ser obtido da identidade autenticada no backend. O cliente não poderá escolher arbitrariamente outro solicitante.
-- [ ] **RN03.04:** Após a integração com a autenticação, o identificador do solicitante deverá deixar de ser recebido no payload de abertura e passar a ser obtido do contexto autenticado.
+- [~] **RF03 — Registrar solicitante**
+- [x] *RN03.01:* O solicitante deve corresponder a um User existente.
+- [x] *RN03.02:* O vínculo deve ser persistido por meio de `User.id`.
+- [ ] *RN03.03:* Quando a abertura ocorrer em contexto autenticado, o solicitante deverá ser obtido da identidade autenticada no backend. O cliente não poderá escolher arbitrariamente outro solicitante.
+- [ ] *RN03.04:* Após a integração com a autenticação, o identificador do solicitante deverá deixar de ser recebido no payload de abertura e passar a ser obtido do contexto autenticado.
 
 ### [~] RF04 — Definir prioridade
 - [x] **RN04.01:** A prioridade deve corresponder a um valor definido em `TicketPriority`.
