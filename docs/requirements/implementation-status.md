@@ -197,15 +197,15 @@ As regras estão agrupadas pelo requisito funcional correspondente. As regras ge
 **RF22 — Consultar User**
 - [x] **RN22.01:** A consulta deve identificar o User por seu identificador.
 - [x] **RN22.02:** Caso o User não exista, o sistema deverá informar que não foi encontrado.
-- [~] **RN22.03:** Credenciais e hashes de senha não devem ser expostos nas respostas.
+- [ ] **RN22.03:** Credenciais e hashes de senha não devem ser expostos nas respostas.
 - [x] **RN22.04:** A consulta não deve modificar os dados do User.
 
 **RF23 — Atualizar User**
 - [x] **RN23.01:** O User a ser atualizado deve existir.
 - [x] **RN23.02:** O novo e-mail deve respeitar a unicidade e a utilização como login.
 - [x] **RN23.03:** Uma nova senha deve ser armazenada como hash seguro, nunca em texto puro.
-- [x] **RN23.04:** A atualização não deve modificar o identificador do User.
-- [x] **RN23.05:** Campos não informados para alteração devem preservar seus valores atuais.
+- [ ] **RN23.04:** A atualização não deve modificar o identificador do User.
+- [ ] **RN23.05:** Campos não informados para alteração devem preservar seus valores atuais.
 
 **RF24 — Desativar User**
 - [x] **RN24.01:** O User deve existir para ser desativado.
