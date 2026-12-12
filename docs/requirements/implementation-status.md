@@ -1,20 +1,17 @@
 # Checklist de Implementação — Service Desk
 
-Este documento registra o que foi encontrado implementado no código e o que ainda precisa ser desenvolvido em relação aos requisitos de `docs/requirements/funtional-requirements.md`.
-
-A análise considera o código e os testes disponíveis no repositório no momento desta revisão. **[x] indica implementação identificada no código; não significa que a suíte de testes foi executada nesta revisão.**
+Este documento é um acompanhamento simplificado da implementação. O escopo e a redação oficial dos requisitos e regras permanecem em `funtional-requirements.md`. Atualize este checklist conforme o código for implementado e validado.
 
 ## Legenda
 
-- [x] Implementado no fluxo atual.
-- [~] Parcialmente implementado: existe uma parte funcional, mas há regras ou cenários pendentes.
-- [ ] Não implementado ou não localizado no código analisado.
+- [x] Implementado no código analisado.
+- [~] Parcialmente implementado; ainda há parte ou condição pendente.
+- [ ] Pendente ou não identificado.
 
----
+A marcação indica implementação identificada no código, não necessariamente que todos os testes foram executados.
 
-## 1. Resumo dos requisitos
+## 1. Requisitos funcionais
 
-### 1.1. Gestão de Chamados
 
 - [~] **RF01 — Abrir chamado**
 - [x] **RF02 — Identificar chamado**
@@ -29,22 +26,13 @@ A análise considera o código e os testes disponíveis no repositório no momen
 - [ ] **RF11 — Concluir chamado**
 - [ ] **RF12 — Reabrir chamado**
 - [ ] **RF13 — Cancelar chamado**
-
-### 1.2. Comentários e Histórico
-
 - [ ] **RF14 — Adicionar comentário**
 - [ ] **RF15 — Consultar comentários**
 - [ ] **RF16 — Consultar histórico**
-
-### 1.3. Controle de Tempo de Atendimento
-
 - [x] **RF17 — Registrar data de abertura**
 - [ ] **RF18 — Registrar início do atendimento**
 - [ ] **RF19 — Registrar conclusão**
 - [ ] **RF20 — Calcular tempo de solução**
-
-### 1.4. Identidade e Acesso
-
 - [~] **RF21 — Cadastrar User**
 - [x] **RF22 — Consultar User**
 - [x] **RF23 — Atualizar User**
@@ -52,393 +40,252 @@ A análise considera o código e os testes disponíveis no repositório no momen
 - [ ] **RF25 — Autenticar User**
 - [ ] **RF26 — Gerenciar role de acesso**
 - [ ] **RF27 — Consultar próprio perfil**
-
-### 1.5. Gestão de Organização
-
 - [x] **RF28 — Cadastrar setor**
 - [x] **RF29 — Consultar setores**
 - [~] **RF30 — Atualizar e desativar setor**
-
-### 1.6. Indicadores e Relatórios
-
 - [ ] **RF31 — Consultar indicadores de chamados**
 - [ ] **RF32 — Consultar indicadores por User responsável**
 - [ ] **RF33 — Consultar tempo médio de solução**
 
----
-
-## 2. Detalhamento por requisito
-
-### 2.1. Gestão de Chamados
-
-#### RF01 — Abrir chamado <badge color="warning">Parcial</badge>
-
-Implementado:
-- [x] Endpoint de criação `POST /api/tickets`.
-- [x] Validação de título não vazio e tamanho mínimo no DTO.
-- [x] Validação de descrição não vazia e tamanho mínimo no DTO.
-- [x] Validação de presença de `sectorId` e `requesterId` no DTO.
-- [x] Verificação de existência do User solicitante.
-- [x] Verificação de existência do setor.
-- [x] Criação com status `PENDENTE`.
-- [x] Criação com prioridade `BAIXA`.
-- [x] Geração de UUID e data de abertura no backend.
-- [ ] Rejeitar setor inativo na abertura, conforme a regra de não utilizar setores desativados em novas operações.
-- [ ] Definir e aplicar a política para solicitante inativo.
-- [ ] Depois da autenticação, obter o solicitante do contexto autenticado, em vez de confiar no `requesterId` do payload.
-- [ ] Adicionar testes específicos para todas as regras de criação, incluindo setor/User inexistente ou inativo.
-
-Observação: o fluxo de abertura existe, mas ainda recebe o solicitante no corpo da requisição. Isso é uma pendência esperada até a implementação da autenticação.
-
-#### RF02 — Identificar chamado
-
-- [x] Gerar identificador UUID no backend durante a criação.
-- [x] Persistir o identificador como ID do chamado.
-- [x] Não disponibilizar operação para alterar o ID.
-- [x] Teste de criação existente; revisar se a asserção verifica explicitamente a geração e persistência do ID.
-
-#### RF03 — Registrar solicitante <badge color="warning">Parcial</badge>
-
-- [x] Receber um `requesterId` no fluxo atual.
-- [x] Verificar se o User informado existe.
-- [x] Persistir a referência em `Ticket.requesterId`.
-- [ ] Impedir que o cliente escolha arbitrariamente o solicitante após a autenticação.
-- [ ] Derivar o solicitante do User autenticado no backend.
-- [ ] Remover `requesterId` de `CreateTicketDTO` quando o fluxo autenticado estiver implementado.
-
-#### RF04 — Definir prioridade <badge color="warning">Parcial</badge>
-
-- [x] Definir prioridade inicial como `BAIXA` na abertura.
-- [x] Disponibilizar `PATCH /api/tickets/{ticketId}/priority`.
-- [x] Validar presença da prioridade no DTO.
-- [x] Consultar o chamado antes de alterar a prioridade.
-- [x] Impedir alteração para a prioridade que o chamado já possui.
-- [x] Preservar os demais atributos ao criar uma cópia com a prioridade alterada.
-- [ ] Validar também prioridade nula no caso de uso/domínio, para que a regra não dependa exclusivamente da validação HTTP.
-- [ ] Complementar testes para prioridade nula e preservação dos demais atributos.
-
-#### RF05 — Consultar chamado
-
-- [x] Disponibilizar `GET /api/tickets/{ticketId}`.
-- [x] Validar ID nulo no caso de uso.
-- [x] Retornar erro de aplicação quando o chamado não existir.
-- [x] Converter o domínio para DTO de resposta.
-- [x] Testes de sucesso e cenário de chamado inexistente identificados.
-
-#### RF06 — Atualizar dados do chamado
-
-- [ ] Definir quais atributos são editáveis em cada estado.
-- [ ] Criar caso de uso e endpoint de atualização.
-- [ ] Implementar as restrições de atualização no domínio/aplicação.
-- [ ] Preservar ID, solicitante e datas de eventos.
-- [ ] Criar testes de atualização válida e inválida.
-
-#### RF07 — Consultar chamados por critérios
-
-- [ ] Criar consulta paginada/listagem de chamados.
-- [ ] Implementar filtros por status, prioridade, solicitante, setor, responsável e período.
-- [ ] Definir combinação dos filtros e comportamento para filtros ausentes.
-- [ ] Criar testes para filtros isolados e combinados.
-
-#### RF08 — Atribuir responsável
-
-- [ ] Criar caso de uso para atribuir responsável.
-- [ ] Validar existência e estado do User indicado.
-- [ ] Validar elegibilidade do User para assumir atendimento.
-- [ ] Persistir `assigneeId`.
-- [ ] Definir se o chamado precisa estar em um estado específico para receber atribuição.
-- [ ] Registrar a atribuição no histórico.
-- [ ] Implementar autorização quando a autenticação estiver disponível.
-- [ ] Criar testes de atribuição válida e inválida.
-
-#### RF09 — Alterar responsável
-
-- [ ] Criar caso de uso para substituir o responsável.
-- [ ] Validar novo responsável e sua elegibilidade.
-- [ ] Preservar solicitante e demais dados do chamado.
-- [ ] Registrar responsável anterior, novo responsável e instante da alteração.
-- [ ] Definir estados em que a troca é permitida.
-- [ ] Implementar autorização.
-- [ ] Criar testes de troca válida e inválida.
-
-#### RF10 — Iniciar atendimento
-
-- [ ] Implementar comportamento de domínio para iniciar atendimento.
-- [ ] Permitir somente a transição definida, inicialmente `PENDENTE -> EM_ATENDIMENTO`.
-- [ ] Registrar `firstStartedAt` na primeira inicialização.
-- [ ] Preservar o primeiro instante de início.
-- [ ] Definir e validar se é obrigatório possuir responsável antes de iniciar.
-- [ ] Implementar endpoint e caso de uso.
-- [ ] Implementar autorização para as roles permitidas quando houver autenticação.
-- [ ] Criar testes para transições válidas, inválidas e registro temporal.
-
-#### RF11 — Concluir chamado
-
-- [ ] Implementar comportamento de domínio para concluir atendimento.
-- [ ] Permitir conclusão somente a partir dos estados definidos.
-- [ ] Alterar status para `CONCLUIDO`.
-- [ ] Registrar instante da conclusão.
-- [ ] Preservar registros de ciclos anteriores.
-- [ ] Implementar endpoint, caso de uso e autorização.
-- [ ] Criar testes de conclusão válida e inválida.
-
-#### RF12 — Reabrir chamado
-
-- [ ] Definir estado de destino após reabertura.
-- [ ] Implementar comportamento de domínio para reabrir.
-- [ ] Permitir reabertura somente a partir de estados definidos.
-- [ ] Preservar registros de conclusões anteriores.
-- [ ] Representar os ciclos de atendimento de forma rastreável.
-- [ ] Implementar endpoint, caso de uso e autorização.
-- [ ] Criar testes de reabertura válida e inválida.
-
-#### RF13 — Cancelar chamado
-
-- [ ] Definir quais estados permitem cancelamento.
-- [ ] Implementar comportamento de domínio para cancelar.
-- [ ] Alterar status para `CANCELADO`.
-- [ ] Registrar `cancelledAt`.
-- [ ] Preservar chamado e histórico.
-- [ ] Implementar endpoint, caso de uso e autorização.
-- [ ] Criar testes de cancelamento válido e inválido.
-
-### 2.2. Comentários e Histórico
-
-#### RF14 — Adicionar comentário
-
-- [ ] Criar modelo de domínio e persistência de comentário.
-- [ ] Associar comentário a um chamado existente.
-- [ ] Registrar conteúdo, autor e data/hora.
-- [ ] Obter autor da identidade autenticada quando houver autenticação.
-- [ ] Criar endpoint, caso de uso e testes.
-
-#### RF15 — Consultar comentários
-
-- [ ] Criar consulta de comentários por chamado.
-- [ ] Garantir que sejam retornados somente comentários do chamado consultado.
-- [ ] Ordenar comentários cronologicamente.
-- [ ] Criar endpoint e testes.
-
-#### RF16 — Consultar histórico
-
-- [ ] Definir modelo para eventos históricos.
-- [ ] Registrar eventos relevantes do ciclo de vida e alterações.
-- [ ] Identificar ator e instante de cada evento, quando aplicável.
-- [ ] Impedir alteração/exclusão por operações comuns.
-- [ ] Criar consulta, endpoint e testes.
-
-### 2.3. Controle de Tempo de Atendimento
-
-#### RF17 — Registrar data de abertura
-
-- [x] Gerar `Instant.now()` no serviço de abertura.
-- [x] Persistir em `Ticket.createdAt`.
-- [x] Não receber a data de abertura do DTO.
-
-#### RF18 — Registrar início do atendimento
-
-- [ ] Registrar `firstStartedAt` na primeira transição válida para atendimento.
-- [ ] Garantir que o instante não seja sobrescrito.
-- [ ] Criar testes temporais.
-
-#### RF19 — Registrar conclusão
-
-- [ ] Registrar instante a cada conclusão válida.
-- [ ] Preservar conclusões anteriores em reaberturas.
-- [ ] Definir estrutura capaz de representar múltiplos ciclos, se necessário.
-- [ ] Criar testes para conclusão e reabertura sucessivas.
-
-#### RF20 — Calcular tempo de solução
-
-- [ ] Definir configuração de expediente.
-- [ ] Modelar dias úteis e feriados.
-- [ ] Implementar cálculo considerando somente intervalos válidos.
-- [ ] Definir como reaberturas e múltiplos ciclos afetam o cálculo.
-- [ ] Criar testes para limites de expediente, fins de semana, feriados e reaberturas.
-
-### 2.4. Identidade e Acesso
-
-#### RF21 — Cadastrar User <badge color="warning">Parcial</badge>
-
-- [x] Disponibilizar cadastro por `POST /api/users`.
-- [x] Receber nome, e-mail e senha.
-- [x] Normalizar e-mail para minúsculas e remover espaços externos.
-- [x] Verificar unicidade do e-mail.
-- [x] Codificar senha com BCrypt antes de persistir.
-- [x] Criar User ativo.
-- [x] Atribuir `Role.COLLABORATOR` como role inicial.
-- [ ] Permitir atribuição controlada de outras roles no fluxo administrativo, conforme RF26.
-- [ ] Definir se o setor deve ser informado no cadastro ou associado em operação separada.
-- [ ] Complementar validações e testes de dados obrigatórios e normalização.
-
-Observação: o cadastro atual não recebe Role; todo User é criado como `COLLABORATOR`. Isso é compatível com a decisão atual de role inicial, mas não implementa gerenciamento de role.
-
-#### RF22 — Consultar User
-
-- [x] Disponibilizar `GET /api/users/{id}`.
-- [x] Consultar User por ID.
-- [x] Tratar User inexistente.
-- [x] Utilizar DTO de resposta.
-- [ ] Revisar explicitamente que senha/hash nunca seja incluído na resposta.
-
-#### RF23 — Atualizar User
-
-- [x] Atualizar nome.
-- [x] Atualizar e-mail.
-- [x] Verificar unicidade do novo e-mail.
-- [x] Normalizar e-mail.
-- [x] Atualizar senha com hash BCrypt.
-- [x] Exigir confirmação de senha no fluxo de alteração de senha.
-- [ ] Definir e implementar autorização para alteração de dados próprios ou de terceiros.
-- [ ] Avaliar política de reautenticação para alteração de e-mail/senha, quando autenticação existir.
-- [ ] Complementar testes de validação e preservação dos demais campos.
-
-#### RF24 — Desativar User
-
-- [x] Disponibilizar operação de desativação.
-- [x] Consultar User antes de desativar.
-- [x] Impedir desativação repetida.
-- [x] Realizar desativação lógica, preservando o registro.
-- [ ] Impedir autenticação e operações protegidas por Users desativados quando RF25 estiver implementado.
-- [ ] Implementar autorização administrativa para desativação.
-
-#### RF25 — Autenticar User
-
-- [ ] Implementar autenticação usando e-mail como login.
-- [ ] Validar senha usando o hash persistido.
-- [ ] Impedir autenticação de User inativo.
-- [ ] Estabelecer contexto autenticado com ID e Role.
-- [ ] Configurar mecanismo de sessão/token e ciclo de vida das credenciais.
-- [ ] Substituir o atual `permitAll()` por regras de acesso.
-- [ ] Criar testes de autenticação válida, inválida e User inativo.
-
-#### RF26 — Gerenciar role de acesso
-
-- [ ] Criar caso de uso para alterar Role.
-- [ ] Permitir somente os valores `COLLABORATOR`, `TECHNICIAN` e `ADMIN`.
-- [ ] Manter exatamente uma Role por User.
-- [ ] Restringir a operação a ator administrativo autorizado.
-- [ ] Criar testes de alteração e autorização.
-
-#### RF27 — Consultar próprio perfil
-
-- [ ] Criar endpoint/caso de uso de perfil próprio.
-- [ ] Obter o User exclusivamente do contexto autenticado.
-- [ ] Não aceitar ID arbitrário para representar o próprio perfil.
-- [ ] Não expor hash de senha.
-- [ ] Criar testes de identidade e autorização.
-
-### 2.5. Gestão de Organização
-
-#### RF28 — Cadastrar setor
-
-- [x] Disponibilizar `POST /api/sectors`.
-- [x] Verificar duplicidade de nome no serviço.
-- [x] Gerar UUID.
-- [x] Criar setor ativo.
-- [x] Registrar datas de criação/atualização.
-- [ ] Definir se a unicidade considera também setores inativos.
-- [ ] Verificar normalização de nome e validações de entrada.
-
-#### RF29 — Consultar setores
-
-- [x] Disponibilizar `GET /api/sectors`.
-- [x] Retornar setores persistidos.
-- [ ] Definir se a consulta deve retornar todos os setores ou somente ativos por padrão.
-- [ ] Adicionar filtros por estado, caso sejam necessários ao requisito.
-
-#### RF30 — Atualizar e desativar setor <badge color="warning">Parcial</badge>
-
-- [x] Disponibilizar operação de desativação.
-- [x] Consultar setor antes de desativar.
-- [x] Impedir desativação repetida.
-- [x] Realizar desativação lógica.
-- [ ] Implementar atualização do nome do setor.
-- [ ] Definir política de alteração de nome e unicidade.
-- [ ] Definir como setores desativados afetam novas associações e chamados.
-- [ ] Implementar autorização administrativa.
-
-**Funcionalidade adicional encontrada:** existe `PUT /api/users/{userId}/sectors/{sectorId}` para associar User a setor. O serviço valida existência e estado ativo de User e setor, e impede associação repetida ao mesmo setor. Essa operação complementa o modelo organizacional, embora não corresponda isoladamente a um RF numerado atual.
-
-### 2.6. Indicadores e Relatórios
-
-#### RF31 — Consultar indicadores de chamados
-
-- [ ] Definir indicadores e filtros suportados.
-- [ ] Implementar consultas agregadas por status, prioridade e setor.
-- [ ] Criar endpoint e testes.
-
-#### RF32 — Consultar indicadores por User responsável
-
-- [ ] Definir métricas por responsável.
-- [ ] Diferenciar chamados atribuídos de chamados efetivamente atendidos.
-- [ ] Implementar consulta considerando histórico/atribuições.
-- [ ] Criar endpoint e testes.
-
-#### RF33 — Consultar tempo médio de solução
-
-- [ ] Definir universo de chamados considerado no cálculo.
-- [ ] Reutilizar a regra de cálculo do RF20.
-- [ ] Implementar filtros e agregação.
-- [ ] Criar endpoint e testes.
+## 2. Regras de negócio
+
+As regras estão agrupadas pelo requisito funcional correspondente. As regras gerais e transversais ficam ao final desta seção.
+
+### 2.1. Regras associadas aos requisitos
+
+
+**RF01 — Abrir chamado**
+- [x] **RN01.01:** Todo chamado deve possuir título.
+- [x] **RN01.02:** Todo chamado deve possuir descrição.
+- [x] **RN01.03:** O chamado deve estar associado a um setor existente.
+- [x] **RN01.04:** O chamado deve ser criado com status `PENDENTE`.
+- [x] **RN01.05:** A prioridade inicial do chamado deve ser `BAIXA`.
+- [x] **RN01.06:** A data e hora de abertura devem ser definidas pelo sistema.
+- [x] **RN01.07:** O chamado deve possuir um solicitante válido, referenciado por `User.id`.
+
+**RF02 — Identificar chamado**
+- [x] **RN02.01:** Cada chamado deve possuir um identificador único.
+- [x] **RN02.02:** O identificador deve ser gerado pelo sistema, não escolhido pelo cliente.
+- [x] **RN02.03:** O identificador de um chamado não pode ser alterado após sua criação.
+
+**RF03 — Registrar solicitante**
+- [x] **RN03.01:** O solicitante deve corresponder a um User existente.
+- [x] **RN03.02:** O vínculo deve ser persistido por meio de `User.id`.
+- [ ] **RN03.03:** Quando a abertura ocorrer em contexto autenticado, o solicitante deverá ser obtido da identidade autenticada no backend. O cliente não poderá escolher arbitrariamente outro solicitante.
+- [ ] **RN03.04:** Após a integração com a autenticação, o identificador do solicitante deverá deixar de ser recebido no payload de abertura e passar a ser obtido do contexto autenticado.
+
+**RF04 — Definir prioridade**
+- [x] **RN04.01:** A prioridade deve corresponder a um valor definido em `TicketPriority`.
+- [x] **RN04.02:** Não deve ser permitida a alteração para a prioridade que o chamado já possui.
+- [x] **RN04.03:** A alteração da prioridade não deve modificar os demais dados do chamado.
+- [~] **RN04.04:** A prioridade não pode ser nula.
+
+**RF05 — Consultar chamado**
+- [x] **RN05.01:** A consulta deve identificar o chamado por seu identificador único.
+- [x] **RN05.02:** Caso o identificador não corresponda a um chamado existente, o sistema deverá informar que o chamado não foi encontrado.
+- [x] **RN05.03:** A consulta não deve modificar o estado nem os dados do chamado.
+
+**RF06 — Atualizar dados do chamado**
+- [ ] **RN06.01:** Somente os atributos definidos como editáveis poderão ser alterados.
+- [ ] **RN06.02:** A atualização não poderá modificar o identificador, o solicitante ou as datas dos eventos do ciclo de vida.
+- [ ] **RN06.03:** A atualização deverá preservar os dados que não foram alterados.
+- [ ] **RN06.04:** As alterações devem respeitar o estado atual do chamado e as regras gerais de ciclo de vida.
+- [ ] **RN06.05:** As alterações relevantes deverão ser rastreáveis conforme as regras de histórico.
+
+**RF07 — Consultar chamados por critérios**
+- [ ] **RN07.01:** Os filtros informados devem ser combinados para restringir o resultado.
+- [ ] **RN07.02:** Filtros não informados não devem restringir a consulta.
+- [ ] **RN07.03:** O período de abertura, quando informado, deve possuir limites válidos.
+- [ ] **RN07.04:** A consulta deve retornar somente chamados que atendam aos critérios informados.
+- [ ] **RN07.05:** A consulta não deve alterar os chamados.
+
+**RF08 — Atribuir responsável**
+- [ ] **RN08.01:** O responsável deve corresponder a um User existente.
+- [ ] **RN08.02:** O User atribuído deve possuir uma role autorizada a assumir atendimentos, conforme a política de autorização.
+- [ ] **RN08.03:** A atribuição deve armazenar o identificador do User em `Ticket.assigneeId`.
+- [ ] **RN08.04:** A atribuição não deve alterar o solicitante do chamado.
+- [ ] **RN08.05:** A atribuição deve ser registrada no histórico.
+- [ ] **RN08.06:** A operação deverá ser permitida somente a atores autorizados.
+
+**RF09 — Alterar responsável**
+- [ ] **RN09.01:** O novo responsável deve corresponder a um User existente e autorizado a assumir atendimentos.
+- [ ] **RN09.02:** A alteração deve substituir o responsável atual sem modificar o solicitante.
+- [ ] **RN09.03:** A alteração deve registrar no histórico o responsável anterior, o novo responsável e o momento da mudança.
+- [ ] **RN09.04:** A operação deve respeitar as restrições do estado atual do chamado.
+- [ ] **RN09.05:** A operação deverá ser permitida somente a atores autorizados.
+
+**RF10 — Iniciar atendimento**
+- [ ] **RN10.01:** Somente chamados com status `PENDENTE` podem ter o atendimento iniciado.
+- [ ] **RN10.02:** Ao iniciar o atendimento, o status deve mudar para `EM_ATENDIMENTO`.
+- [ ] **RN10.03:** A data e hora do primeiro início devem ser registradas em `firstStartedAt`.
+- [ ] **RN10.04:** O primeiro início deve ser preservado e não sobrescrito por operações posteriores.
+- [ ] **RN10.05:** O início do atendimento deve respeitar a atribuição de responsável definida pelo domínio.
+- [ ] **RN10.06:** A operação deverá ser permitida somente a Users com role autorizada, inicialmente `TECHNICIAN` ou `ADMIN`.
+
+**RF11 — Concluir chamado**
+- [ ] **RN11.01:** Somente chamados com status `EM_ATENDIMENTO` podem ser concluídos.
+- [ ] **RN11.02:** Ao concluir, o status deve mudar para `CONCLUIDO`.
+- [ ] **RN11.03:** A data e hora da conclusão devem ser registradas pelo sistema.
+- [ ] **RN11.04:** A conclusão deve preservar os registros temporais de eventos anteriores.
+- [ ] **RN11.05:** A operação deverá ser permitida somente a Users autorizados.
+
+**RF12 — Reabrir chamado**
+- [ ] **RN12.01:** Somente chamados com status `CONCLUIDO` podem ser reabertos.
+- [ ] **RN12.02:** A reabertura deve alterar o status para o estado de retorno ao fluxo de atendimento definido pelo domínio.
+- [ ] **RN12.03:** A reabertura não deve apagar nem sobrescrever o histórico de conclusões anteriores.
+- [ ] **RN12.04:** A nova execução do atendimento deve ser rastreável como um novo ciclo.
+- [ ] **RN12.05:** A operação deverá ser permitida somente a Users autorizados.
+
+**RF13 — Cancelar chamado**
+- [ ] **RN13.01:** Somente chamados em estados que permitam cancelamento poderão ser cancelados.
+- [ ] **RN13.02:** Ao cancelar, o status deve mudar para `CANCELADO`.
+- [ ] **RN13.03:** A data e hora do cancelamento devem ser registradas pelo sistema.
+- [ ] **RN13.04:** O cancelamento não deve excluir o chamado nem seu histórico.
+- [ ] **RN13.05:** A operação deverá ser permitida somente a Users autorizados.
+
+**RF14 — Adicionar comentário**
+- [ ] **RN14.01:** O comentário deve estar associado a um chamado existente.
+- [ ] **RN14.02:** O comentário deve possuir conteúdo não vazio.
+- [ ] **RN14.03:** O comentário deve registrar sua data e hora de criação.
+- [ ] **RN14.04:** O comentário deve identificar o User autor.
+- [ ] **RN14.05:** A inclusão de comentário não deve alterar automaticamente o status do chamado.
+- [ ] **RN14.06:** Em operações autenticadas, o autor deverá ser obtido da identidade autenticada.
+
+**RF15 — Consultar comentários**
+- [ ] **RN15.01:** A consulta deve referenciar um chamado existente.
+- [ ] **RN15.02:** Devem ser retornados somente comentários associados ao chamado consultado.
+- [ ] **RN15.03:** A consulta deve preservar a ordem cronológica dos comentários.
+- [ ] **RN15.04:** A consulta não deve modificar comentários nem o chamado.
+
+**RF16 — Consultar histórico**
+- [ ] **RN16.01:** O histórico deve estar associado a um chamado existente.
+- [ ] **RN16.02:** O histórico deve apresentar os eventos relevantes em ordem cronológica.
+- [ ] **RN16.03:** Cada evento deve identificar, quando aplicável, o User responsável pela ação e o momento em que ocorreu.
+- [ ] **RN16.04:** Eventos históricos não podem ser alterados ou removidos por operações comuns de manutenção do chamado.
+
+**RF17 — Registrar data de abertura**
+- [x] **RN17.01:** A data e hora devem ser geradas pelo sistema no momento da criação.
+- [x] **RN17.02:** O cliente não pode definir ou sobrescrever a data de abertura.
+- [x] **RN17.03:** O instante de abertura deve ser preservado durante todo o ciclo de vida do chamado.
+
+**RF18 — Registrar início do atendimento**
+- [ ] **RN18.01:** O registro deve ocorrer na primeira transição válida para `EM_ATENDIMENTO`.
+- [ ] **RN18.02:** O instante do primeiro início deve ser preservado e não sobrescrito em reaberturas ou novos ciclos.
+- [ ] **RN18.03:** O registro deve ser gerado pelo sistema.
+
+**RF19 — Registrar conclusão**
+- [ ] **RN19.01:** Cada conclusão válida deve gerar um registro temporal correspondente.
+- [ ] **RN19.02:** Uma reabertura não deve apagar o registro da conclusão anterior.
+- [ ] **RN19.03:** O instante de conclusão deve ser gerado pelo sistema.
+- [ ] **RN19.04:** O modelo deverá permitir distinguir a conclusão mais recente das conclusões anteriores.
+
+**RF20 — Calcular tempo de solução**
+- [ ] **RN20.01:** O cálculo deve considerar somente os intervalos definidos como expediente.
+- [ ] **RN20.02:** Dias não úteis e feriados cadastrados devem ser excluídos do cálculo conforme o calendário operacional.
+- [ ] **RN20.03:** O cálculo deve utilizar os eventos temporais registrados para o chamado.
+- [ ] **RN20.04:** A regra de cálculo deve tratar chamados reabertos considerando os ciclos de atendimento, conforme critério operacional a ser definido.
+- [ ] **RN20.05:** O resultado deve ser consistente para os mesmos eventos e configurações de calendário.
+
+**RF21 — Cadastrar User**
+- [x] **RN21.01:** O User deve possuir nome, e-mail, senha e uma única role.
+- [x] **RN21.02:** O e-mail deve ser único e será utilizado como login.
+- [x] **RN21.03:** A senha não deve ser armazenada em texto puro; deve ser persistida como hash seguro.
+- [x] **RN21.04:** A role deve corresponder a um dos valores permitidos: `COLLABORATOR`, `TECHNICIAN` ou `ADMIN`.
+- [x] **RN21.05:** O User deve possuir estado de ativação definido no cadastro.
+- [~] **RN21.06:** Quando informado, o setor associado deve existir.
+
+**RF22 — Consultar User**
+- [x] **RN22.01:** A consulta deve identificar o User por seu identificador.
+- [x] **RN22.02:** Caso o User não exista, o sistema deverá informar que não foi encontrado.
+- [~] **RN22.03:** Credenciais e hashes de senha não devem ser expostos nas respostas.
+- [x] **RN22.04:** A consulta não deve modificar os dados do User.
+
+**RF23 — Atualizar User**
+- [x] **RN23.01:** O User a ser atualizado deve existir.
+- [x] **RN23.02:** O novo e-mail deve respeitar a unicidade e a utilização como login.
+- [x] **RN23.03:** Uma nova senha deve ser armazenada como hash seguro, nunca em texto puro.
+- [x] **RN23.04:** A atualização não deve modificar o identificador do User.
+- [x] **RN23.05:** Campos não informados para alteração devem preservar seus valores atuais.
+
+**RF24 — Desativar User**
+- [x] **RN24.01:** O User deve existir para ser desativado.
+- [x] **RN24.02:** A desativação deve alterar seu estado de ativação, sem exclusão física do registro.
+- [x] **RN24.03:** A desativação não deve remover vínculos históricos com chamados ou comentários.
+- [ ] **RN24.04:** Users desativados não devem realizar operações que exijam uma conta ativa, após a implementação da autenticação.
+
+**RF25 — Autenticar User**
+- [ ] **RN25.01:** O e-mail será utilizado como identificador de login.
+- [ ] **RN25.02:** A autenticação deve validar a senha informada contra o hash armazenado.
+- [ ] **RN25.03:** Users desativados não podem autenticar.
+- [ ] **RN25.04:** Falhas de autenticação não devem revelar se o e-mail ou a senha, isoladamente, estão incorretos.
+- [ ] **RN25.05:** Após autenticação bem-sucedida, o contexto autenticado deve identificar o User e sua role.
+
+**RF26 — Gerenciar role de acesso**
+- [ ] **RN26.01:** Cada User deve possuir exatamente uma role.
+- [ ] **RN26.02:** A role atribuída deve pertencer ao conjunto permitido.
+- [ ] **RN26.03:** A alteração da role deve substituir a role anterior, não acrescentar uma segunda role.
+- [ ] **RN26.04:** A operação deve ser restrita a atores com permissão administrativa.
+- [ ] **RN26.05:** A alteração deve produzir efeito nas autorizações aplicadas ao User.
+
+**RF27 — Consultar próprio perfil**
+- [ ] **RN27.01:** O perfil consultado deve corresponder ao User autenticado.
+- [ ] **RN27.02:** O cliente não poderá escolher outro identificador de User para consultar como se fosse seu próprio perfil.
+- [ ] **RN27.03:** A resposta não deve expor senha ou hash de senha.
+- [ ] **RN27.04:** A operação depende da implementação do contexto de autenticação.
+
+**RF28 — Cadastrar setor**
+- [x] **RN28.01:** O setor deve possuir nome.
+- [~] **RN28.02:** O nome do setor deve respeitar a regra de unicidade definida para o domínio.
+- [x] **RN28.03:** O setor deve ser criado com estado de ativação definido.
+- [x] **RN28.04:** O identificador e as datas de criação devem ser gerados pelo sistema.
+
+**RF29 — Consultar setores**
+- [x] **RN29.01:** A consulta deve permitir identificar os setores cadastrados.
+- [ ] **RN29.02:** Quando houver filtro por estado, o resultado deve respeitar o estado solicitado.
+- [x] **RN29.03:** A consulta não deve modificar os setores.
+
+**RF30 — Atualizar e desativar setor**
+- [x] **RN30.01:** O setor deve existir para ser atualizado ou desativado.
+- [ ] **RN30.02:** A atualização não deve modificar o identificador do setor.
+- [x] **RN30.03:** A desativação não deve excluir o setor nem remover vínculos históricos.
+- [~] **RN30.04:** Setores desativados não devem ser selecionáveis para novas operações que exijam um setor ativo.
+- [x] **RN30.05:** A desativação não deve alterar retroativamente os chamados associados ao setor.
+
+**RF31 — Consultar indicadores de chamados**
+- [ ] **RN31.01:** Os indicadores devem ser calculados a partir dos chamados registrados.
+- [ ] **RN31.02:** A classificação por status, prioridade e setor deve refletir os dados persistidos.
+- [ ] **RN31.03:** Filtros informados devem ser aplicados de forma consistente.
+- [ ] **RN31.04:** A consulta de indicadores não deve modificar os dados operacionais.
+
+**RF32 — Consultar indicadores por User responsável**
+- [ ] **RN32.01:** A apuração deve considerar o User registrado como responsável nos dados de atribuição/histórico.
+- [ ] **RN32.02:** Os critérios de contagem devem distinguir chamados atribuídos de chamados efetivamente atendidos, caso ambos sejam apresentados.
+- [ ] **RN32.03:** Users desativados devem continuar identificáveis nos dados históricos.
+- [ ] **RN32.04:** A consulta não deve modificar os dados operacionais.
+
+**RF33 — Consultar tempo médio de solução**
+- [ ] **RN33.01:** O cálculo deve considerar somente chamados que atendam ao critério de conclusão definido.
+- [ ] **RN33.02:** O tempo individual deve seguir as regras estabelecidas no RF20.
+- [ ] **RN33.03:** O cálculo deve explicitar o conjunto de chamados considerado e respeitar os filtros informados.
+- [ ] **RN33.04:** Chamados sem dados temporais suficientes não devem produzir duração fictícia; devem ser tratados conforme critério de qualidade dos dados.
+
+### 2.2. Regras gerais e transversais
+
+
+- [ ] **RG01 — Autenticação e autorização:** funcionalidades protegidas deverão ser acessíveis somente a Users autenticados e autorizados. A aplicação das permissões deve ocorrer no backend.
+- [x] **RG02 — Identidade e autorização:** User representa a identidade/conta; Role representa o conjunto de permissões. Role não substitui uma entidade de domínio.
+- [~] **RG03 — Identidade do solicitante:** `Ticket.requesterId` referencia exclusivamente `User.id`. Quando a autenticação estiver implementada, o solicitante será derivado da identidade autenticada no backend.
+- [~] **RG04 — Identidade do responsável:** `Ticket.assigneeId`, quando informado, referencia exclusivamente `User.id`. A aplicação deve validar se o User pode assumir atendimentos.
+- [ ] **RG05 — Integridade do ciclo de vida:** mudanças de status devem respeitar as transições permitidas pelo domínio.
+- [ ] **RG06 — Histórico:** alterações relevantes e eventos do ciclo de vida devem ser registrados para preservar a rastreabilidade.
+- [x] **RG07 — Preservação histórica:** desativar User ou setor não deve apagar registros históricos relacionados.
+- [ ] **RG08 — Controle temporal:** datas de abertura, início, conclusão, cancelamento e demais eventos devem ser registradas de forma consistente.
+- [x] **RG09 — Setor do User e setor do Ticket:** `User.sectorId` representa o vínculo organizacional do User; `Ticket.sectorId` representa o setor responsável pelo chamado. São relações distintas.
+- [x] **RG10 — Role única:** cada User possui exatamente uma role de autorização.
+- [~] **RG11 — Identificadores de referência:** referências entre entidades devem apontar para registros existentes e compatíveis com o contexto da operação.
+- [ ] **RG12 — Dados históricos:** alterações cadastrais posteriores não devem reescrever o significado dos eventos históricos já registrados.
 
 ---
 
-## 3. Infraestrutura e aspectos transversais identificados
+#### *v2.1.0 — checklist simplificado*
 
-Estes itens não são RFs isolados, mas afetam a robustez da implementação.
-
-### Segurança
-
-- [x] Dependência/configuração do Spring Security presente.
-- [x] Codificação de senha com BCrypt presente.
-- [ ] Autenticação efetiva ainda não implementada.
-- [ ] Autorização por Role ainda não implementada.
-- [ ] A configuração atual permite todas as requisições com `permitAll()`; substituir quando a autenticação for desenvolvida.
-- [ ] Proteger endpoints administrativos e operações sobre Users/Setores.
-- [ ] Derivar identidade do solicitante e autor de comentário do contexto autenticado.
-
-### Persistência e banco de dados
-
-- [x] Mapeamentos JPA e repositórios de persistência presentes para User, Sector e Ticket.
-- [x] Flyway consta nas dependências do projeto.
-- [ ] Flyway está desabilitado na configuração H2 atual.
-- [ ] Hibernate está configurado com `ddl-auto: update`; avaliar migrações versionadas e `ddl-auto: validate` quando o schema estiver estabilizado.
-- [ ] Revisar constraints e índices de unicidade/referência no banco, não apenas validações na aplicação.
-
-### Testes
-
-- [x] Existem testes unitários para os casos de uso de criação/consulta/alteração de prioridade de Ticket.
-- [x] Existem testes unitários para casos de uso de User e Sector, incluindo associação de User a setor.
-- [ ] Garantir cobertura dos critérios de aceitação de cada RN/RG.
-- [ ] Adicionar testes de integração dos endpoints e persistência.
-- [ ] Adicionar testes de segurança após implementar autenticação/autorização.
-- [ ] Executar a suíte completa e registrar o resultado antes de considerar uma etapa concluída.
-
----
-
-## 4. Próxima sequência sugerida
-
-A próxima entrega recomendada continua sendo o **RF10 — Iniciar atendimento**, porque introduz o comportamento central do ciclo de vida do Ticket sem exigir que a autenticação esteja pronta.
-
-1. [ ] Definir as decisões pendentes: necessidade de responsável atribuído, estados permitidos e efeito temporal.
-2. [ ] Implementar no domínio a transição válida de `PENDENTE` para `EM_ATENDIMENTO`.
-3. [ ] Registrar `firstStartedAt` sem sobrescrever o primeiro instante.
-4. [ ] Criar testes unitários para transições válidas e inválidas.
-5. [ ] Criar caso de uso, porta e endpoint.
-6. [ ] Atualizar este checklist após validar a implementação.
-
-Depois, seguir para RF11 (conclusão), RF12 (reabertura), RF13 (cancelamento) e RF08/RF09 (atribuição e troca de responsável), respeitando as dependências de domínio entre essas operações. A autenticação/autorização pode ser implementada em uma etapa própria e, então, aplicada aos RFs anteriores que dependem dela.
-
----
-
-## 5. Limites desta revisão
-
-- O status foi inferido da presença de código, endpoints, serviços, DTOs e testes no repositório.
-- A existência de um teste não comprova, por si só, que ele passa; a suíte não foi executada durante esta revisão.
-- Itens marcados como parciais devem ser fechados comparando as regras específicas do RF no documento de requisitos com os testes e o comportamento final.
-- Quando uma regra ainda depende de decisão de domínio, ela permanece como pendência de definição, não como implementação presumida.
-
----
-
-#### *v2.0.0 — revisão baseada no código e nos requisitos*
