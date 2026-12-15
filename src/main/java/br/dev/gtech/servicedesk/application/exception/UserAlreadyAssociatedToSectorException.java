@@ -1,6 +1,8 @@
 package br.dev.gtech.servicedesk.application.exception;
 
-public class UserAlreadyAssociatedToSectorException extends RuntimeException {
+import br.dev.gtech.servicedesk.domain.exception.ConflictException;
+
+public class UserAlreadyAssociatedToSectorException extends ConflictException {
     public UserAlreadyAssociatedToSectorException(String message) {
         super(message);
     }

@@ -1,6 +1,8 @@
 package br.dev.gtech.servicedesk.application.exception;
 
-public class TicketNotFoundException extends RuntimeException {
+import br.dev.gtech.servicedesk.domain.exception.NotFoundException;
+
+public class TicketNotFoundException extends NotFoundException {
     public TicketNotFoundException(String message) {
         super(message);
     }

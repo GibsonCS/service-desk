@@ -1,6 +1,8 @@
 package br.dev.gtech.servicedesk.application.exception;
 
-public class SectorIdNotFoundException extends RuntimeException {
+import br.dev.gtech.servicedesk.domain.exception.BusinessException;
+
+public class SectorIdNotFoundException extends BusinessException {
     public SectorIdNotFoundException(String message) {
         super(message);
     }

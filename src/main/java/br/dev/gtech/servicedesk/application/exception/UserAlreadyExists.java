@@ -1,6 +1,8 @@
 package br.dev.gtech.servicedesk.application.exception;
 
-public class UserAlreadyExists extends RuntimeException{
+import br.dev.gtech.servicedesk.domain.exception.ConflictException;
+
+public class UserAlreadyExists extends ConflictException {
     public UserAlreadyExists(String message) {
         super(message);
     }

@@ -1,6 +1,8 @@
 package br.dev.gtech.servicedesk.application.exception;
 
-public class SectorNotFoundException extends RuntimeException {
+import br.dev.gtech.servicedesk.domain.exception.NotFoundException;
+
+public class SectorNotFoundException extends NotFoundException {
     public SectorNotFoundException(String message) {
         super(message);
     }

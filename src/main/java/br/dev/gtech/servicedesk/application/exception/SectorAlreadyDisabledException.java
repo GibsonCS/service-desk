@@ -1,6 +1,8 @@
 package br.dev.gtech.servicedesk.application.exception;
 
-public class SectorAlreadyDisabledException extends RuntimeException {
+import br.dev.gtech.servicedesk.domain.exception.ConflictException;
+
+public class SectorAlreadyDisabledException extends ConflictException {
     public SectorAlreadyDisabledException(String message) {
         super(message);
     }

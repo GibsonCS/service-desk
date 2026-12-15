@@ -1,6 +1,8 @@
 package br.dev.gtech.servicedesk.application.exception;
 
-public class DisabledUserException extends RuntimeException {
+import br.dev.gtech.servicedesk.domain.exception.ConflictException;
+
+public class DisabledUserException extends ConflictException {
     public DisabledUserException(String message) {
         super(message);
     }

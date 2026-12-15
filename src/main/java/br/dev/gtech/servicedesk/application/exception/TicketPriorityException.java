@@ -1,6 +1,8 @@
 package br.dev.gtech.servicedesk.application.exception;
 
-public class TicketPriorityException extends RuntimeException {
+import br.dev.gtech.servicedesk.domain.exception.BusinessException;
+
+public class TicketPriorityException extends BusinessException {
     public TicketPriorityException(String message) {
         super(message);
     }
