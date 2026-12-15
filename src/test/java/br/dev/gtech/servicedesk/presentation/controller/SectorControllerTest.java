@@ -17,11 +17,8 @@ import br.dev.gtech.servicedesk.domain.model.Sector;
 import br.dev.gtech.servicedesk.infrastructure.entity.SectorEntity;
 import br.dev.gtech.servicedesk.infrastructure.mapper.SectorMapper;
 import br.dev.gtech.servicedesk.infrastructure.repository.SectorRepository;
-import jakarta.servlet.ServletException;
 import jakarta.transaction.Transactional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -73,18 +70,15 @@ class SectorControllerTest {
     }
 
     @Test
-    @DisplayName("Deve retornar 400 BAD REQUEST ao tentar desativar um setor inexistente")
+    @DisplayName("Deve retornar 404 NOT CONTENT ao tentar desativar um setor inexistente")
     void shouldNotDisableSectorNotFounded() throws Exception {
-        Exception e = assertThrows(ServletException.class, () ->
-                mockMvc.perform(patch("/api/sectors/".concat(UUID.randomUUID().toString()))
-                                .contentType(MediaType.APPLICATION_JSON))
-                        .andExpect(status().isBadRequest()));
-
-        assertEquals("Sector não encontrado", e.getCause().getMessage());
+        mockMvc.perform(patch("/api/sectors/".concat(UUID.randomUUID().toString()))
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
     }
 
     @Test
-    @DisplayName("Deve retornar 400 BAD REQUEST ao tentar desativar um setor já inativo")
+    @DisplayName("Deve retornar 409 CONFLICT ao tentar desativar um setor já inativo")
     void shouldNotDisableDisabledSector() throws Exception {
         Instant now = Instant.now();
 
@@ -93,12 +87,8 @@ class SectorControllerTest {
 
         sectorRepository.save(SectorMapper.toEntity(sector));
 
-        Exception e = assertThrows(ServletException.class, () ->
-                mockMvc.perform(patch("/api/sectors/".concat(sector.getId().toString()))
-                                .contentType(MediaType.APPLICATION_JSON))
-                        .andExpect(status().isBadRequest()));
-
-        assertEquals("Setor já inativo", e.getCause().getMessage());
+        mockMvc.perform(patch("/api/sectors/".concat(sector.getId().toString()))
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isConflict());
     }
 
     @Test
