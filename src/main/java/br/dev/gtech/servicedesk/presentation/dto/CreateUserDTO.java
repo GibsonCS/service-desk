@@ -10,7 +10,7 @@ public record CreateUserDTO(
         @Size(min = 3, message = "Nome deve ter pelo menos três caracteres")
         String name,
 
-        @NotBlank(message = "O campo" + "e-mail" + "não pode ser vazio!")
+        @NotBlank(message = "O campo e-mail não pode ser vazio!")
         @Email
         String email,
 
