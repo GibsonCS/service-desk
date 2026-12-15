@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import br.dev.gtech.servicedesk.domain.enums.TicketPriority;
 import br.dev.gtech.servicedesk.domain.enums.TicketStatus;
+import br.dev.gtech.servicedesk.domain.exception.TicketStatusException;
 
 public class Ticket {
     private final UUID id;
@@ -66,6 +67,21 @@ public class Ticket {
     }
 
     public Ticket withChangedPriority(TicketPriority ticketPriority) {
+
+        if (status.name().equalsIgnoreCase(TicketStatus.CANCELADO.name())) {
+            throw new TicketStatusException(
+                    "Não é possível alterar prioridade de um ticket cancelado");
+        }
+
+        if (status.name().equalsIgnoreCase(TicketStatus.CONCLUIDO.name())) {
+            throw new TicketStatusException(
+                    "Não é possível alterar prioridade de um ticket concluído");
+        }
+
+        if (ticketPriority.name().equalsIgnoreCase(this.priority.name())) {
+            throw new TicketStatusException("Ticket já se encontra com o prioridade informada");
+        }
+
         return new Ticket(
                 id, title, description, status, ticketPriority, requesterId, sectorId, assigneeId,
                 createdAt, firstStartedAt, resolvedAt, cancelledAt, archivedAt);
