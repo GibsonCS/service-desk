@@ -16,7 +16,7 @@ public class TicketMapper {
     }
 
     public static Ticket toDomain(TicketEntity ticketEntity) {
-        return Ticket.create(
+        return Ticket.restore(
                 ticketEntity.getId(), ticketEntity.getTitle(), ticketEntity.getDescription(),
                 ticketEntity.getStatus(), ticketEntity.getPriority(), ticketEntity.getRequesterId(),
                 ticketEntity.getSectorId(), ticketEntity.getAssigneeId(),

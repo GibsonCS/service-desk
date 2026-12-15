@@ -53,6 +53,18 @@ public class Ticket {
                 createdAt, firstStartedAt, resolvedAt, cancelledAt, archivedAt);
     }
 
+    public static Ticket restore(
+            UUID id, String title, String description, TicketStatus status,
+            TicketPriority priority, UUID requesterId, UUID sectorId, UUID assigneeId,
+            Instant createdAt, Instant firstStartedAt, Instant resolvedAt,
+            Instant cancelledAt, Instant archivedAt
+    ) {
+        return new Ticket(
+                id, title, description, status, priority, requesterId, sectorId, assigneeId,
+                createdAt, firstStartedAt, resolvedAt, cancelledAt, archivedAt
+        );
+    }
+
     public Ticket withChangedPriority(TicketPriority ticketPriority) {
         return new Ticket(
                 id, title, description, status, ticketPriority, requesterId, sectorId, assigneeId,
