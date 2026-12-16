@@ -24,6 +24,10 @@ public class UpdateTicketPriorityUseCaseService implements UpdateTicketPriorityU
             throw new InvalidTicketIdException("Id do ticket não deve ser vazio");
         }
 
+        if (ticketPriority == null) {
+            throw new TicketPriorityException("Prioridade do ticket não pode ser nulla");
+        }
+
         Ticket foundedTicket = ticketRepositoryPort.findById(ticketId).orElseThrow(() ->
                 new TicketNotFoundException("Chamado não encontrado"));
 
