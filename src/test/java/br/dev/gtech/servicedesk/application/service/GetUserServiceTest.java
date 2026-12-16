@@ -18,7 +18,6 @@ import br.dev.gtech.servicedesk.domain.model.User;
 
 import static org.mockito.Mockito.when;
 
-@SpringBootTest
 @ExtendWith(MockitoExtension.class)
 class GetUserServiceTest {
     private final UUID VALID_USERID = UUID.fromString("0e642fac-ae9f-4e47-9c75-1b2f6a6e2058");
