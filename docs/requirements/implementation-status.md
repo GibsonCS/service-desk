@@ -37,11 +37,11 @@ Este documento acompanha a implementação dos requisitos e regras de negócio. 
 
 ##
 
-- [~] **RF04 — Definir prioridade**
+- [x] **RF04 — Definir prioridade**
 - [x] *RN04.01:* A prioridade deve corresponder a um valor definido em `TicketPriority`.
 - [x] *RN04.02:* Não deve ser permitida a alteração para a prioridade que o chamado já possui.
 - [x] *RN04.03:* A alteração da prioridade não deve modificar os demais dados do chamado.
-- [~] *RN04.04:* A prioridade não pode ser nula.
+- [x] *RN04.04:* A prioridade não pode ser nula.
 
 ##
 
