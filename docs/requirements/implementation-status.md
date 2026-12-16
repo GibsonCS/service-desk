@@ -53,11 +53,7 @@ Este documento acompanha a implementação dos requisitos e regras de negócio. 
 ##
 
 - [ ] **RF06 — Atualizar dados do chamado**
-- [ ] *RN06.01:* Somente os atributos definidos como editáveis poderão ser alterados.
-- [ ] *RN06.02:* A atualização não poderá modificar o identificador, o solicitante ou as datas dos eventos do ciclo de vida.
-- [ ] *RN06.03:* A atualização deverá preservar os dados que não foram alterados.
-- [ ] *RN06.04:* As alterações devem respeitar o estado atual do chamado e as regras gerais de ciclo de vida.
-- [ ] *RN06.05:* As alterações relevantes deverão ser rastreáveis conforme as regras de histórico.
+- [ ] *RN06.01:* Somente os atributos título e descrição poderão ser alterados.
 
 ##
 
