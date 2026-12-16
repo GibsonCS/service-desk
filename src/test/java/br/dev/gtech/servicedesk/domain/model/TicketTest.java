@@ -9,6 +9,7 @@ import br.dev.gtech.servicedesk.domain.enums.TicketPriority;
 import br.dev.gtech.servicedesk.domain.enums.TicketStatus;
 import br.dev.gtech.servicedesk.domain.exception.TicketStatusException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class TicketTest {
@@ -18,7 +19,6 @@ class TicketTest {
     UUID SECTOR_ID = UUID.randomUUID();
     UUID REQUESTER_ID = UUID.randomUUID();
     Instant NOW = Instant.now();
-
 
     Ticket ticket;
 
@@ -33,7 +33,51 @@ class TicketTest {
         var exception = assertThrows(TicketStatusException.class, () ->
                 ticket.withChangedPriority(TicketPriority.CRITICA));
 
+        String expectedMessage = "Não é possível alterar prioridade de um ticket cancelado";
 
+        assertEquals(expectedMessage, exception.getMessage());
     }
 
+    @Test
+    void shouldNotChangeThePriorityOfAClosedTicket() {
+        ticket = Ticket.create(
+                TICKET_ID, TITLE, DESCRIPTION, TicketStatus.CONCLUIDO, TicketPriority.BAIXA,
+                REQUESTER_ID, SECTOR_ID, null, NOW, null, null,
+                null, null);
+
+
+        var exception = assertThrows(TicketStatusException.class, () ->
+                ticket.withChangedPriority(TicketPriority.CRITICA));
+
+        String expectedMessage = "Não é possível alterar prioridade de um ticket concluído";
+
+        assertEquals(expectedMessage, exception.getMessage());
+    }
+
+    @Test
+    void shouldNotUpdateToEqualsPriority() {
+        ticket = Ticket.create(
+                TICKET_ID, TITLE, DESCRIPTION, TicketStatus.PENDENTE, TicketPriority.BAIXA,
+                REQUESTER_ID, SECTOR_ID, null, NOW, null, null,
+                null, null);
+
+        var exception = assertThrows(TicketStatusException.class, () ->
+                ticket.withChangedPriority(TicketPriority.BAIXA));
+
+        String expectedMessage = "Ticket já se encontra com o prioridade informada";
+
+        assertEquals(expectedMessage, exception.getMessage());
+    }
+
+    @Test
+    void shouldUpdateTicketPriority() {
+        ticket = Ticket.create(
+                TICKET_ID, TITLE, DESCRIPTION, TicketStatus.PENDENTE, TicketPriority.BAIXA,
+                REQUESTER_ID, SECTOR_ID, null, NOW, null, null,
+                null, null);
+
+        Ticket updatedTicket = ticket.withChangedPriority(TicketPriority.CRITICA);
+
+        assertEquals(TicketPriority.CRITICA, updatedTicket.getPriority());
+    }
 }
