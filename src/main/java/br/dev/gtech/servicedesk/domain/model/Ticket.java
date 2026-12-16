@@ -66,6 +66,7 @@ public class Ticket {
         );
     }
 
+
     public Ticket withChangedPriority(TicketPriority ticketPriority) {
 
         if (status.name().equalsIgnoreCase(TicketStatus.CANCELADO.name())) {
