@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import br.dev.gtech.servicedesk.domain.enums.TicketPriority;
 import br.dev.gtech.servicedesk.domain.enums.TicketStatus;
+import br.dev.gtech.servicedesk.domain.exception.TicketDescriptionException;
 import br.dev.gtech.servicedesk.domain.exception.TicketStatusException;
 import br.dev.gtech.servicedesk.domain.exception.TicketTitleException;
 
@@ -89,9 +90,9 @@ class TicketTest {
                 REQUESTER_ID, SECTOR_ID, null, NOW, null, null,
                 null, null);
 
-        String expectedMessage = "Título do tícket não pode ser vazio!";
+        String expectedMessage = "Título do tícket não pode ser nullo ou vazio!";
         var exception = assertThrows(TicketTitleException.class, () ->
-                ticket.withChangedTitle(""));
+                ticket.withChangedTitleAndDescription("", DESCRIPTION));
 
         assertEquals(expectedMessage, exception.getMessage());
     }
@@ -105,7 +106,24 @@ class TicketTest {
 
         String expectedMessage = "O titulo deve ter no mínimo 10 caracteres";
         var exception = assertThrows(TicketTitleException.class, () ->
-                ticket.withChangedTitle("aaaaaaaaa"));
+                ticket.withChangedTitleAndDescription("aaaaaaaaa", DESCRIPTION));
+
+        assertEquals(expectedMessage, exception.getMessage());
+    }
+
+    @Test
+    void shouldNotUpdateTicketWithoutDescription() {
+        ticket = Ticket.create(
+                TICKET_ID, TITLE, DESCRIPTION, TicketStatus.PENDENTE, TicketPriority.BAIXA,
+                REQUESTER_ID, SECTOR_ID, null, NOW, null, null,
+                null, null);
+
+        String newTitle = "New title!!";
+
+        var exception = assertThrows(TicketDescriptionException.class, () ->
+                ticket.withChangedTitleAndDescription(newTitle, ""));
+
+        String expectedMessage = "Descrição do tícket não pode ser nulla ou vazia!";
 
         assertEquals(expectedMessage, exception.getMessage());
     }
@@ -119,10 +137,9 @@ class TicketTest {
 
         String newTitle = "New title!!";
 
-        Ticket updatedTicket = ticket.withChangedTitle(newTitle);
+        Ticket updatedTicket = ticket.withChangedTitleAndDescription(newTitle, DESCRIPTION);
 
         assertEquals(newTitle, updatedTicket.getTitle());
     }
-
 
 }

@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import br.dev.gtech.servicedesk.domain.enums.TicketPriority;
 import br.dev.gtech.servicedesk.domain.enums.TicketStatus;
+import br.dev.gtech.servicedesk.domain.exception.TicketDescriptionException;
 import br.dev.gtech.servicedesk.domain.exception.TicketStatusException;
 import br.dev.gtech.servicedesk.domain.exception.TicketTitleException;
 
@@ -23,7 +24,7 @@ public class Ticket {
     private final Instant cancelledAt;
     private final Instant archivedAt;
 
-    private Ticket(
+    public Ticket(
             UUID id, String title, String description, TicketStatus status,
             TicketPriority priority, UUID requesterId, UUID sectorId, UUID assigneeId,
             Instant createdAt, Instant firstStartedAt, Instant resolvedAt,
@@ -66,19 +67,26 @@ public class Ticket {
                 createdAt, firstStartedAt, resolvedAt, cancelledAt, archivedAt);
     }
 
-    public Ticket withChangedTitle(String title) {
-        if (title.isBlank()) {
-            throw new TicketTitleException("Título do tícket não pode ser vazio!");
+    public Ticket withChangedTitleAndDescription(String newTitle, String newDescription) {
+        if (newTitle == null || newTitle.isBlank()) {
+            throw new TicketTitleException("Título do tícket não pode ser nullo ou vazio!");
         }
 
-        if (title.length() < 10) {
+        if (newTitle.length() < 10) {
             throw new TicketTitleException("O titulo deve ter no mínimo 10 caracteres");
         }
 
-        return new Ticket(id, title, description, status, priority, requesterId, sectorId,
+        if (newDescription == null || newDescription.isBlank()) {
+            throw new TicketDescriptionException("Descrição do tícket não pode ser nulla ou vazia!");
+        }
+
+        if (newDescription.length() < 10) {
+            throw new TicketDescriptionException("O titulo deve ter no mínimo 10 caracteres");
+        }
+
+        return new Ticket(id, newTitle, newDescription, status, priority, requesterId, sectorId,
                 assigneeId, createdAt, firstStartedAt, resolvedAt, cancelledAt, archivedAt);
     }
-
 
     public Ticket withChangedPriority(TicketPriority ticketPriority) {
 
