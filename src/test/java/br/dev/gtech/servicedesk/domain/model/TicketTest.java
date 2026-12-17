@@ -8,6 +8,7 @@ import java.util.UUID;
 import br.dev.gtech.servicedesk.domain.enums.TicketPriority;
 import br.dev.gtech.servicedesk.domain.enums.TicketStatus;
 import br.dev.gtech.servicedesk.domain.exception.TicketStatusException;
+import br.dev.gtech.servicedesk.domain.exception.TicketTitleException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -80,4 +81,33 @@ class TicketTest {
 
         assertEquals(TicketPriority.CRITICA, updatedTicket.getPriority());
     }
+
+    @Test
+    void shouldNotUpdateTicketWithoutTitle() {
+        ticket = Ticket.create(
+                TICKET_ID, TITLE, DESCRIPTION, TicketStatus.PENDENTE, TicketPriority.BAIXA,
+                REQUESTER_ID, SECTOR_ID, null, NOW, null, null,
+                null, null);
+
+        String expectedMessage = "Título do tícket não pode ser vazio!";
+        var exception = assertThrows(TicketTitleException.class, () ->
+                ticket.withChangedTitle(""));
+
+        assertEquals(expectedMessage, exception.getMessage());
+    }
+
+    @Test
+    void shouldNotUpdateTicketWithLessTenCharacters() {
+        ticket = Ticket.create(
+                TICKET_ID, TITLE, DESCRIPTION, TicketStatus.PENDENTE, TicketPriority.BAIXA,
+                REQUESTER_ID, SECTOR_ID, null, NOW, null, null,
+                null, null);
+
+        String expectedMessage = "O titulo deve ter no mínimo 10 caracteres";
+        var exception = assertThrows(TicketTitleException.class, () ->
+                ticket.withChangedTitle("aaaaaaaaa"));
+
+        assertEquals(expectedMessage, exception.getMessage());
+    }
+
 }

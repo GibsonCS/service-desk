@@ -6,6 +6,7 @@ import java.util.UUID;
 import br.dev.gtech.servicedesk.domain.enums.TicketPriority;
 import br.dev.gtech.servicedesk.domain.enums.TicketStatus;
 import br.dev.gtech.servicedesk.domain.exception.TicketStatusException;
+import br.dev.gtech.servicedesk.domain.exception.TicketTitleException;
 
 public class Ticket {
     private final UUID id;
@@ -64,6 +65,18 @@ public class Ticket {
                 id, title, description, status, priority, requesterId, sectorId, assigneeId,
                 createdAt, firstStartedAt, resolvedAt, cancelledAt, archivedAt
         );
+    }
+
+    public Ticket withChangedTitle(String title) {
+        if (title.isBlank()) {
+            throw new TicketTitleException("Título do tícket não pode ser vazio!");
+        }
+
+        if (title.length() < 10) {
+            throw new TicketTitleException("O titulo deve ter no mínimo 10 caracteres");
+        }
+
+        return null;
     }
 
 
