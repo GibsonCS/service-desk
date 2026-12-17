@@ -52,8 +52,8 @@ Este documento acompanha a implementação dos requisitos e regras de negócio. 
 
 ##
 
-- [ ] **RF06 — Atualizar dados do chamado**
-- [ ] *RN06.01:* Somente os atributos título e descrição poderão ser alterados.
+- [~] **RF06 — Atualizar dados do chamado**
+- [x] *RN06.01:* Somente os atributos título e descrição poderão ser alterados.
 
 ##
 
