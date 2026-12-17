@@ -110,4 +110,19 @@ class TicketTest {
         assertEquals(expectedMessage, exception.getMessage());
     }
 
+    @Test
+    void shouldUpdateTicketTitle() {
+        ticket = Ticket.create(
+                TICKET_ID, TITLE, DESCRIPTION, TicketStatus.PENDENTE, TicketPriority.BAIXA,
+                REQUESTER_ID, SECTOR_ID, null, NOW, null, null,
+                null, null);
+
+        String newTitle = "New title!!";
+
+        Ticket updatedTicket = ticket.withChangedTitle(newTitle);
+
+        assertEquals(newTitle, updatedTicket.getTitle());
+    }
+
+
 }

@@ -63,8 +63,7 @@ public class Ticket {
     ) {
         return new Ticket(
                 id, title, description, status, priority, requesterId, sectorId, assigneeId,
-                createdAt, firstStartedAt, resolvedAt, cancelledAt, archivedAt
-        );
+                createdAt, firstStartedAt, resolvedAt, cancelledAt, archivedAt);
     }
 
     public Ticket withChangedTitle(String title) {
@@ -76,7 +75,8 @@ public class Ticket {
             throw new TicketTitleException("O titulo deve ter no mínimo 10 caracteres");
         }
 
-        return null;
+        return new Ticket(id, title, description, status, priority, requesterId, sectorId,
+                assigneeId, createdAt, firstStartedAt, resolvedAt, cancelledAt, archivedAt);
     }
 
 
